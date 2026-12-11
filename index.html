@@ -310,5 +310,19 @@ $('#bk-load').onclick=()=>{try{const o=JSON.parse(decodeURIComponent(escape(atob
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
+<!-- 방문자 통계 (GoatCounter, 쿠키 없음) -->
+<script>
+(function(){var APP='ssaem';
+function ev(n){var t=0;(function go(){if(window.goatcounter&&window.goatcounter.count){window.goatcounter.count({path:APP+'-'+n,title:APP+' '+n,event:true})}else if(++t<20)setTimeout(go,500)})()}
+function once(n){try{if(localStorage.getItem('gc-'+APP+'-'+n))return;localStorage.setItem('gc-'+APP+'-'+n,'1')}catch(e){}ev(n)}
+window.gcOnce=once;
+try{var p=function(n){return(n<10?'0':'')+n},d=new Date(),today=d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()),f=localStorage.getItem('gc-'+APP+'-first'),l=localStorage.getItem('gc-'+APP+'-last');
+if(!f){localStorage.setItem('gc-'+APP+'-first',today);ev('new')}
+else if(l!==today){var a=f.split('-'),b=today.split('-'),days=Math.round((new Date(b[0],b[1]-1,b[2])-new Date(a[0],a[1]-1,a[2]))/864e5);ev('return');if(days===1)ev('day1');else if(days>=2&&days<=7)ev('week1')}
+localStorage.setItem('gc-'+APP+'-last',today)}catch(e){}
+document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('#s-save');if(t)once('setup')});
+})();
+</script>
+<script data-goatcounter="https://ssaemdesk.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
