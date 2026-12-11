@@ -166,6 +166,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--pink);outline-o
 .cp .days{margin-top:4px}
 .cp .days button.ok{background:var(--mint);color:#fff}
 .bk{font-size:11px;color:var(--soft);margin:0 0 8px}.row2{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}#bk-in{display:grid;gap:6px}#bk-in[hidden]{display:none}#bk-txt{width:100%;font:12px monospace;border:2px solid var(--line);background:var(--well);color:var(--ink);padding:6px}
+#inst{display:block;width:calc(100% - 28px);margin:10px 14px 0}#inst[hidden]{display:none}
 #by{display:block;text-align:center;font:11px Galmuri11,sans-serif;color:var(--soft);padding:10px;text-decoration:none;border-top:3px solid var(--line)}
 .foot{display:flex;gap:8px;justify-content:flex-end;padding:12px 14px;border-top:3px solid var(--line)}
 </style>
@@ -184,6 +185,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--pink);outline-o
   </div>
   <div class="foot"><button class="btn lt" id="s-cancel" type="button">취소</button><button class="btn" id="s-save" type="button">저장</button></div>
  </div>
+ <button class="btn" id="inst" type="button" hidden>🖥 쌤데스크 앱으로 설치하기</button>
  <a id="by" href="https://www.instagram.com/math.shindahye/">made by 수학 신다혜T · @math.shindahye</a>
 </div>
 
@@ -307,7 +309,12 @@ $('#s-save').onclick=()=>{E.name=$('#s-name').value.trim()||'쌤';E.cls=E.cls.ma
 $('#bk-copy').onclick=async()=>{const code=btoa(unescape(encodeURIComponent(JSON.stringify({v:1,S,T:TODOS,D:DONE}))));try{await navigator.clipboard.writeText(code);$('#bk-msg').textContent='복사했어요! 메모장이나 카톡 나와의 채팅에 붙여 두세요.'}catch(e){$('#bk-in').hidden=false;$('#bk-txt').value=code;$('#bk-txt').select();$('#bk-msg').textContent='자동 복사가 안 돼서 아래 칸에 띄웠어요. 길게 눌러 복사하세요.'}};
 $('#bk-open').onclick=()=>{$('#bk-in').hidden=false;$('#bk-txt').value='';$('#bk-txt').focus()};
 $('#bk-load').onclick=()=>{try{const o=JSON.parse(decodeURIComponent(escape(atob($('#bk-txt').value.trim()))));if(!o||!o.S)throw 0;S=norm(o.S);TODOS=Array.isArray(o.T)?o.T:[];DONE=o.D||DONE;cache();E=norm(JSON.parse(JSON.stringify(S)));$('#s-name').value=S.name==='쌤'?'':S.name;drawSet();renderAll();tickStats();$('#bk-msg').textContent='불러왔어요! 저장을 누르면 끝이에요.'}catch(e){$('#bk-msg').textContent='코드가 올바르지 않아요. 빠짐없이 붙여 넣었는지 확인해 주세요.'}};
-if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+// 앱 설치 버튼 (크롬·엣지)
+let bip=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();bip=e;$('#inst').hidden=false});
+$('#inst').onclick=async()=>{if(!bip)return;bip.prompt();try{await bip.userChoice}catch(x){}bip=null;$('#inst').hidden=true};
+addEventListener('appinstalled',()=>{$('#inst').hidden=true;window.gcOnce&&gcOnce('install')});
 }
 </script>
 <!-- 방문자 통계 (GoatCounter, 쿠키 없음) -->
