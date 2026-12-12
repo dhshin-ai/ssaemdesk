@@ -1,9 +1,11 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "쌤데스크",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "identifier": "io.github.dhshin-ai.ssaemdesk",
-  "build": { "frontendDist": "../dist" },
+  "build": {
+    "frontendDist": "../dist"
+  },
   "app": {
     "withGlobalTauri": true,
     "windows": [
@@ -20,20 +22,35 @@
         "resizable": true
       }
     ],
-    "security": { "csp": null }
+    "security": {
+      "csp": null
+    }
   },
   "bundle": {
     "active": true,
-    "targets": ["nsis"],
-    "publisher": "수학 신다혜T",
-    "shortDescription": "학원강사 귀여운 필수앱",
-    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.ico"],
+    "targets": [
+      "nsis"
+    ],
+    "publisher": "수학 신다혜T (@math.shindahye)",
+    "shortDescription": "쌤데스크 - 학원강사 귀여운 필수앱 (만든 사람: 수학 신다혜T)",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.ico"
+    ],
     "windows": {
       "nsis": {
         "installMode": "currentUser",
-        "languages": ["Korean"],
+        "languages": [
+          "Korean"
+        ],
         "displayLanguageSelector": false
       }
-    }
+    },
+    "copyright": "© 2026 수학 신다혜T (@math.shindahye). All rights reserved.",
+    "homepage": "https://www.instagram.com/math.shindahye/",
+    "category": "Productivity",
+    "longDescription": "학원강사를 위한 바탕화면 위젯. 오늘 수업, 목 HP, 할 일, D-day. 만든 사람: 수학 신다혜T (인스타그램 @math.shindahye)"
   }
 }

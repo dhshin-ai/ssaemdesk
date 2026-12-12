@@ -1,7 +1,9 @@
 [package]
 name = "ssaemdesk"
-version = "0.1.0"
+version = "0.1.1"
 description = "쌤데스크 윈도우 위젯"
+authors = ["수학 신다혜T (@math.shindahye)"]
+homepage = "https://www.instagram.com/math.shindahye/"
 edition = "2021"
 
 [build-dependencies]
