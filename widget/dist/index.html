@@ -167,6 +167,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--pink);outline-o
 .cp .days{margin-top:4px}
 .cp .days button.ok{background:var(--mint);color:#fff}
 .scode{font:20px Galmuri11,sans-serif;letter-spacing:2px;background:var(--well);border:2px solid var(--line);padding:8px;text-align:center;margin-bottom:8px}#sy-in{flex:1;min-height:40px;font:16px Galmuri11,sans-serif;border:2px solid var(--line);background:var(--well);color:var(--ink);padding:0 8px;text-transform:uppercase}#sync-off[hidden],#sync-on[hidden],#sync-sec[hidden]{display:none}
+.cgrid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.cgrid button small{display:block;font:9px Galmuri9,Galmuri11,sans-serif;color:var(--soft)}
 .themes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.themes button{position:relative;display:flex;gap:8px;align-items:center;padding:6px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:12px Galmuri11,sans-serif;cursor:pointer;min-height:48px;text-align:left}.themes button.on{box-shadow:inset 0 0 0 3px var(--gold)}.themes .sw{width:30px;height:36px;flex:none;display:flex;align-items:flex-end;justify-content:center;border:2px solid #0b090d}.themes .sw svg{width:22px;height:26px}.themes small{display:block;font:10px Galmuri9,Galmuri11,sans-serif;color:var(--soft)}
 .bk{font-size:11px;color:var(--soft);margin:0 0 8px}.row2{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}#bk-in{display:grid;gap:6px}#bk-in[hidden]{display:none}#bk-txt{width:100%;font:12px monospace;border:2px solid var(--line);background:var(--well);color:var(--ink);padding:6px}
 .ckl{display:flex;gap:8px;align-items:center;font-size:12px;min-height:40px;margin-bottom:6px}.ckl input{width:18px;height:18px}
@@ -176,7 +177,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--pink);outline-o
  <div id="set">
   <div class="sec">
    <div class="f"><label for="s-name">내 이름 (캐릭터 이름표와 말풍선에 나와요)</label><input id="s-name" placeholder="예) 다혜쌤" maxlength="12"></div>
-   <div class="f"><span>캐릭터</span><div class="chars" id="s-char"><button type="button" data-ch="f"><svg viewBox="0 0 10 12" shape-rendering="crispEdges"></svg>여자 쌤</button><button type="button" data-ch="m"><svg viewBox="0 0 10 12" shape-rendering="crispEdges"></svg>남자 쌤</button></div></div>
+   <div class="f"><span>캐릭터</span><div class="chars cgrid" id="s-char"></div><p class="bk" id="ch-msg"></p></div>
    <div class="f"><span>테마</span><div class="themes" id="s-theme"></div><p class="bk" id="th-msg"></p></div>
   </div>
   <div class="sec"><h3>요일별 시간표</h3><div class="dtabs" id="s-tabs"></div><div id="s-day"></div><datalist id="cnames"></datalist></div>
@@ -223,6 +224,14 @@ document.querySelectorAll('.sec:not(#set .sec)').forEach(s=>s.classList.add('mai
 const SPR={
  f:{map:["..HHHHHH..",".HHHHHHHH.",".HSSSSSSH.",".HSESSESH.",".HSSSSSSH.","..SSMMSS..","H..SSSS..H","..PPPPPP..",".SPPWWPPS.","..PPPPPP..","..LL..LL..","..LL..LL.."],c:{H:"#3a2a22",S:"#ffd9b8",E:"#23262e",M:"#e86a7a",P:"#ef6fa0",W:"#fff",L:"#333"}},
  m:{map:["..HHHHHH..",".HHHHHHHH.",".HHSSSSHH.",".SSESSESS.",".SSSSSSSS.","..SSMMSS..","...SSSS...","..PPWWPP..",".SPPTTPPS.","..PPTTPP..","..LL..LL..","..LL..LL.."],c:{H:"#2a2430",S:"#f6cfa8",E:"#23262e",M:"#c25a5a",P:"#4a7bd8",W:"#fff",T:"#2f3e6e",L:"#333"}}};
+// ── 오리지널 동물 캐릭터 (쌤데스크 전용) ──
+Object.assign(SPR,{
+ cat:{name:'냥쌤',map:[".O......O.",".OO....OO.",".OOOOOOOO.","OODOOOODOO","OGGGGGGGGO","OGEGOOGEGO","OOOWNNWOOO",".OOWWWWOO.","..PPPPPP..",".OPPWWPPO.","..PPPPPP..","..LL..LL.."],c:{O:"#f2a65a",D:"#d9822b",G:"#3a3f4d",E:"#23262e",W:"#fff7ec",N:"#e86a7a",P:"#4a7bd8",L:"#333"}},
+ peng:{name:'펭조교',map:["...KKKK...","..KKKKKK..",".KKWWWWKK.",".KWEWWEWK.",".KWWYYWWK.",".KKWWWWKK.","KKKWWWWKKK","K.KWRRWK.K","..KWWRWK..","..KWWWWK..","..KKKKKK..","..YY..YY.."],c:{K:"#2a2d3a",W:"#ffffff",E:"#23262e",Y:"#f5a623",R:"#e8513f"}},
+ dino:{name:'공룡쌤',locked:true,map:["..Y.Y.Y...","..GGGGGG..",".GGGGGGGG.",".GEGGGGEG.",".GGGGGGGG.",".GGWWWWGG.","..GGGGGG..",".GGLLLLGG.","GG.LLLL.GG","..GLLLLG..","..GGGGGG..","..GG..GG.."],c:{Y:"#ffd84a",G:"#4caf6e",E:"#23262e",W:"#ffffff",L:"#b8e6b0"}},
+ bean:{name:'콩쌤',locked:true,map:["...BBBB...","..BDBBBB..",".BBDBBBBB.",".BDBBBBBB.",".BBEBBEBB.",".BBBBBBBB.",".BBBMMBBB.",".BBBBBBDB.","..BBBBDB..","...BBBB...","...L..L...","..LL..LL.."],c:{B:"#8a5a3b",D:"#5e3a24",E:"#fff3e0",M:"#2a1a10",L:"#333"}}
+});
+
 
 // ── 테마: 테마 하나 = 색 묶음(vars) + 캐릭터 옷 색(pc) ──
 // 새 테마는 여기에 한 줄 추가. locked: true 면 설정에서 미리보기만 되고 적용은 안 됨 (수요 조사용)
@@ -319,7 +328,7 @@ const dayUI=()=>{const h=E.hours[sd];return `<div class="wk"><label><input type=
  `<button class="btn lt" type="button" data-addc>+ ${DN[sd]}요일 수업 추가</button><div class="cp">${DN[sd]}요일 시간표를 그대로 복사할 요일 (누르면 바로 덮어써요)<div class="days">${[1,2,3,4,5,6,0].filter(w=>w!==sd).map(w=>`<button type="button" data-copy="${w}">${DN[w]}</button>`).join('')}</div></div>`};
 const ddUI=()=>E.ddays.map((d,i)=>`<div class="r2"><div class="row"><input data-dn="${i}" value="${esc(d.n)}" placeholder="예) 겨울특강 개강, 방학, 여행" aria-label="D-day 이름"><button class="x" type="button" data-dx="${i}">삭제</button></div><input type="date" data-dd="${i}" value="${esc(d.date)}" aria-label="날짜"></div>`).join('');
 function openSet(){E=norm(JSON.parse(JSON.stringify(S)));sd=new Date().getDay();$('#s-name').value=E.name==='쌤'?'':E.name;drawSet();$('#w').classList.add('setting');scrollTo(0,0)}
-function drawSet(){$('#s-theme').innerHTML=Object.entries(THEMES).map(([k,t])=>`<button type="button" data-th="${k}" class="${(E.theme||'basic')===k?'on':''}"><span class="sw" style="background:${t.vars['--navy']||'#2f3e6e'}"><svg viewBox="0 0 10 12" shape-rendering="crispEdges">${sprite(E.char||'f',k)}</svg></span><span>${t.locked?'🔒 ':''}${t.name}<small>${t.locked?'곧 나와요 · 유료 예정':(E.theme||'basic')===k?'사용 중':'무료'}</small></span></button>`).join('');document.querySelectorAll('#s-char button').forEach(b=>{b.querySelector('svg').innerHTML=sprite(b.dataset.ch);b.classList.toggle('on',(E.char||'f')===b.dataset.ch)});$('#s-tabs').innerHTML=tabsUI();$('#s-day').innerHTML=dayUI();$('#cnames').innerHTML=[...new Set(E.cls.flat().map(c=>c.n).filter(Boolean))].map(n=>`<option value="${esc(n)}">`).join('');$('#s-dd').innerHTML=ddUI()}
+function drawSet(){$('#s-theme').innerHTML=Object.entries(THEMES).map(([k,t])=>`<button type="button" data-th="${k}" class="${(E.theme||'basic')===k?'on':''}"><span class="sw" style="background:${t.vars['--navy']||'#2f3e6e'}"><svg viewBox="0 0 10 12" shape-rendering="crispEdges">${sprite(E.char||'f',k)}</svg></span><span>${t.locked?'🔒 ':''}${t.name}<small>${t.locked?'곧 나와요 · 유료 예정':(E.theme||'basic')===k?'사용 중':'무료'}</small></span></button>`).join('');$('#s-char').innerHTML=Object.entries(SPR).map(([k,o])=>`<button type="button" data-ch="${k}" class="${(E.char||'f')===k?'on':''}"><svg viewBox="0 0 10 12" shape-rendering="crispEdges">${sprite(k)}</svg>${o.locked?'🔒 ':''}${o.name||({f:'여자 쌤',m:'남자 쌤'})[k]}${o.locked?'<small>곧 나와요</small>':''}</button>`).join('');$('#s-tabs').innerHTML=tabsUI();$('#s-day').innerHTML=dayUI();$('#cnames').innerHTML=[...new Set(E.cls.flat().map(c=>c.n).filter(Boolean))].map(n=>`<option value="${esc(n)}">`).join('');$('#s-dd').innerHTML=ddUI()}
 $('#hint').onclick=()=>openSet();
 $('#gear').onclick=()=>$('#w').classList.contains('setting')?$('#w').classList.remove('setting'):openSet();
 $('#set').addEventListener('input',e=>{const t=e.target,d=t.dataset;
@@ -332,7 +341,7 @@ $('#set').addEventListener('click',e=>{const d=e.target.dataset;
  if(d.addc!==undefined){const L=E.cls[sd],last=L[L.length-1];const st=last?last.e:'16:00',[hh,mm]=st.split(':').map(Number);E.cls[sd].push({n:'',s:st,e:`${pad(Math.min(23,hh+2))}:${pad(mm)}`});drawSet();const ins=document.querySelectorAll('#s-day [data-cn]');ins[ins.length-1]?.focus();return}
  if(d.copy!==undefined){const w=+d.copy;E.hours[w]=JSON.parse(JSON.stringify(E.hours[sd]));E.cls[w]=JSON.parse(JSON.stringify(E.cls[sd]));$('#s-tabs').innerHTML=tabsUI();e.target.classList.add('ok');e.target.textContent='✓';return}
  const thb=e.target.closest('[data-th]');if(thb){const k=thb.dataset.th,t=THEMES[k];if(t.locked){$('#th-msg').textContent=`'${t.name}' 테마는 곧 나와요! 나오면 스토리로 제일 먼저 알려 드릴게요 🐣`;window.gcOnce&&gcOnce('theme-want-'+k)}else{E.theme=k;$('#th-msg').textContent='';drawSet()}return}
- if(d.ch===undefined&&e.target.closest('[data-ch]')){const k=e.target.closest('[data-ch]').dataset.ch;E.char=k;drawSet();return}if(d.cx){E.cls[sd].splice(+d.cx,1);drawSet()}if(d.dx){E.ddays.splice(+d.dx,1);drawSet()}});
+ if(e.target.closest('[data-ch]')){const k=e.target.closest('[data-ch]').dataset.ch,o=SPR[k];if(o.locked){$('#ch-msg').textContent=`'${o.name}' 캐릭터는 곧 나와요! 나오면 스토리로 제일 먼저 알려 드릴게요 🐣`;window.gcOnce&&gcOnce('char-want-'+k);return}E.char=k;$('#ch-msg').textContent='';drawSet();return}if(d.cx){E.cls[sd].splice(+d.cx,1);drawSet()}if(d.dx){E.ddays.splice(+d.dx,1);drawSet()}});
 $('#add-d').onclick=()=>{E.ddays.push({n:'',date:''});drawSet()};
 $('#s-cancel').onclick=()=>$('#w').classList.remove('setting');
 $('#s-save').onclick=()=>{E.name=$('#s-name').value.trim()||'쌤';E.cls=E.cls.map(L=>L.filter(c=>c.n.trim()));E.ddays=E.ddays.filter(d=>d.n.trim()&&d.date);E.sample=false;S=E;SAT=Date.now();$('#w').classList.remove('setting');renderAll();tickStats();saveS()};
