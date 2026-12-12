@@ -340,8 +340,8 @@ $('#set').addEventListener('click',e=>{const d=e.target.dataset;
  const tb=e.target.closest('[data-tab]');if(tb){sd=+tb.dataset.tab;drawSet();return}
  if(d.addc!==undefined){const L=E.cls[sd],last=L[L.length-1];const st=last?last.e:'16:00',[hh,mm]=st.split(':').map(Number);E.cls[sd].push({n:'',s:st,e:`${pad(Math.min(23,hh+2))}:${pad(mm)}`});drawSet();const ins=document.querySelectorAll('#s-day [data-cn]');ins[ins.length-1]?.focus();return}
  if(d.copy!==undefined){const w=+d.copy;E.hours[w]=JSON.parse(JSON.stringify(E.hours[sd]));E.cls[w]=JSON.parse(JSON.stringify(E.cls[sd]));$('#s-tabs').innerHTML=tabsUI();e.target.classList.add('ok');e.target.textContent='✓';return}
- const thb=e.target.closest('[data-th]');if(thb){const k=thb.dataset.th,t=THEMES[k];if(t.locked){$('#th-msg').textContent=`'${t.name}' 테마는 곧 나와요! 나오면 스토리로 제일 먼저 알려 드릴게요 🐣`;window.gcOnce&&gcOnce('theme-want-'+k)}else{E.theme=k;$('#th-msg').textContent='';drawSet()}return}
- if(e.target.closest('[data-ch]')){const k=e.target.closest('[data-ch]').dataset.ch,o=SPR[k];if(o.locked){$('#ch-msg').textContent=`'${o.name}' 캐릭터는 곧 나와요! 나오면 스토리로 제일 먼저 알려 드릴게요 🐣`;window.gcOnce&&gcOnce('char-want-'+k);return}E.char=k;$('#ch-msg').textContent='';drawSet();return}if(d.cx){E.cls[sd].splice(+d.cx,1);drawSet()}if(d.dx){E.ddays.splice(+d.dx,1);drawSet()}});
+ const thb=e.target.closest('[data-th]');if(thb){const k=thb.dataset.th,t=THEMES[k];if(t.locked){$('#th-msg').textContent=`'${t.name}' 테마는 곧 나와요! 나오면 스토리로 제일 먼저 알려 드릴게요 🐣`}else{E.theme=k;$('#th-msg').textContent='';drawSet()}return}
+ if(e.target.closest('[data-ch]')){const k=e.target.closest('[data-ch]').dataset.ch,o=SPR[k];if(o.locked){$('#ch-msg').textContent=`'${o.name}' 캐릭터는 곧 나와요! 나오면 스토리로 제일 먼저 알려 드릴게요 🐣`;return}E.char=k;$('#ch-msg').textContent='';drawSet();return}if(d.cx){E.cls[sd].splice(+d.cx,1);drawSet()}if(d.dx){E.ddays.splice(+d.dx,1);drawSet()}});
 $('#add-d').onclick=()=>{E.ddays.push({n:'',date:''});drawSet()};
 $('#s-cancel').onclick=()=>$('#w').classList.remove('setting');
 $('#s-save').onclick=()=>{E.name=$('#s-name').value.trim()||'쌤';E.cls=E.cls.map(L=>L.filter(c=>c.n.trim()));E.ddays=E.ddays.filter(d=>d.n.trim()&&d.date);E.sample=false;S=E;SAT=Date.now();$('#w').classList.remove('setting');renderAll();tickStats();saveS()};
@@ -384,10 +384,10 @@ async function syncNow(){if(!SYNC.code||!SB_URL||SYNC.busy)return;SYNC.busy=true
  finally{SYNC.busy=false}}
 window.ssaemSyncPush=()=>{if(!SYNC.code||!SB_URL)return;clearTimeout(SYNC.t);SYNC.t=setTimeout(syncNow,1500)};
 const setCode=c=>{SYNC.code=c;try{c?localStorage.setItem('ssaem-sync-code',c):localStorage.removeItem('ssaem-sync-code')}catch(e){}};
-$('#sy-new').onclick=async()=>{setCode(newCode());SYNC.last=0;syncUI('동기화를 켜는 중…');await syncNow();window.gcOnce&&gcOnce('sync-on')};
+$('#sy-new').onclick=async()=>{setCode(newCode());SYNC.last=0;syncUI('동기화를 켜는 중…');await syncNow()};
 $('#sy-join').onclick=async()=>{const c=clean($('#sy-in').value);if(c.length!==12){syncUI('코드 12자리를 확인해 주세요.');$('#sync-off').hidden=false;return}
  try{const r=await rpc('ssaem_sync_get',{p_code:c});if(!r||!r[0]){$('#sy-msg').textContent='그 코드를 찾을 수 없어요. 다시 확인해 주세요.';return}
-  setCode(c);const m=merge(snapNow(),r[0].data);applyM(m);E=norm(JSON.parse(JSON.stringify(S)));$('#s-name').value=S.name==='쌤'?'':S.name;drawSet();await syncNow();syncUI('연결됐어요! 이제 이 기기도 같은 내용으로 맞춰져요 ☁');window.gcOnce&&gcOnce('sync-join')}
+  setCode(c);const m=merge(snapNow(),r[0].data);applyM(m);E=norm(JSON.parse(JSON.stringify(S)));$('#s-name').value=S.name==='쌤'?'':S.name;drawSet();await syncNow();syncUI('연결됐어요! 이제 이 기기도 같은 내용으로 맞춰져요 ☁')}
  catch(e){$('#sy-msg').textContent='지금은 연결이 안 돼요. 인터넷 연결을 확인해 주세요.'}};
 $('#sy-copy').onclick=async()=>{try{await navigator.clipboard.writeText(fmt(SYNC.code));$('#sy-msg').textContent='복사했어요! 다른 기기의 설정에서 붙여 넣으세요.'}catch(e){$('#sy-msg').textContent='자동 복사가 안 돼요. 위 코드를 보고 직접 입력해 주세요.'}};
 $('#sy-off').onclick=()=>{setCode(null);SYNC.last=0;syncUI('이 기기의 동기화를 껐어요. 서버의 내용은 그대로 남아 있어서, 코드를 다시 넣으면 이어져요.')};
@@ -414,19 +414,5 @@ $('#s-auto').onchange=e=>inv('autostart_set',{on:e.target.checked}).catch(()=>{e
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="https://"]');if(a&&T){e.preventDefault();inv('open_url',{url:a.href}).catch(()=>{})}});
 }
 </script>
-<!-- 방문자 통계 (GoatCounter, 쿠키 없음) -->
-<script>
-(function(){var APP='widget';
-function ev(n){var t=0;(function go(){if(window.goatcounter&&window.goatcounter.count){window.goatcounter.count({path:APP+'-'+n,title:APP+' '+n,event:true})}else if(++t<20)setTimeout(go,500)})()}
-function once(n){try{if(localStorage.getItem('gc-'+APP+'-'+n))return;localStorage.setItem('gc-'+APP+'-'+n,'1')}catch(e){}ev(n)}
-window.gcOnce=once;
-try{var p=function(n){return(n<10?'0':'')+n},d=new Date(),today=d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()),f=localStorage.getItem('gc-'+APP+'-first'),l=localStorage.getItem('gc-'+APP+'-last');
-if(!f){localStorage.setItem('gc-'+APP+'-first',today);ev('new')}
-else if(l!==today){var a=f.split('-'),b=today.split('-'),days=Math.round((new Date(b[0],b[1]-1,b[2])-new Date(a[0],a[1]-1,a[2]))/864e5);ev('return');if(days===1)ev('day1');else if(days>=2&&days<=7)ev('week1')}
-localStorage.setItem('gc-'+APP+'-last',today)}catch(e){}
-document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('#s-save');if(t)once('setup')});
-})();
-</script>
-<script data-goatcounter="https://ssaemdesk.goatcounter.com/count" data-goatcounter-settings='{"allow_local":true,"path":"/widget/"}' async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>

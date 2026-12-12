@@ -49,7 +49,7 @@ footer a{color:inherit}
   <ol>
    <li>받은 <b>ssaemdesk-widget-setup.exe</b>를 실행해요.</li>
    <li>파란 <b>Windows의 PC 보호</b> 창이 뜨면 <b>추가 정보</b> → <b>실행</b>을 눌러요.
-    <div class="warn">개인이 만든 베타 앱이라 마이크로소프트 서명이 아직 없어서 뜨는 창이에요. 시간표와 할 일은 쌤 컴퓨터에 저장되고, 설정에서 기기 동기화를 켰을 때만 서버에도 저장돼요. 몇 명이 쓰는지는 이름 없이 세어요.</div></li>
+    <div class="warn">개인이 만든 베타 앱이라 마이크로소프트 서명이 아직 없어서 뜨는 창이에요. 시간표와 할 일은 쌤 컴퓨터에 저장되고, 설정에서 기기 동기화를 켰을 때만 서버에도 저장돼요.</div></li>
    <li>설치가 끝나면 쌤데스크가 작은 창으로 떠요. 바탕화면과 시작 메뉴에도 아이콘이 생겨요.</li>
   </ol>
  </section>
@@ -81,10 +81,7 @@ footer a{color:inherit}
 const M=["..HHHHHH..",".HHHHHHHH.",".HSSSSSSH.",".HSESSESH.",".HSSSSSSH.","..SSMMSS..","H..SSSS..H","..PPPPPP..",".SPPWWPPS.","..PPPPPP..","..LL..LL..","..LL..LL.."];
 const C={H:"#3a2a22",S:"#ffd9b8",E:"#23262e",M:"#e86a7a",P:"#ef6fa0",W:"#fff",L:"#333"};
 document.getElementById('me').innerHTML=M.map((r,y)=>[...r].map((c,x)=>c==='.'?'':`<rect x="${x}" y="${y}" width="1" height="1" fill="${C[c]}"/>`).join('')).join('');
-const ev=n=>{let t=0;(function go(){if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:n,title:n,event:true});else if(++t<20)setTimeout(go,500)})()};
-document.getElementById('dl').addEventListener('click',()=>ev('widget-download'));
 }
 </script>
-<script data-goatcounter="https://ssaemdesk.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
