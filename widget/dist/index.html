@@ -166,6 +166,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--pink);outline-o
 .cp{margin-top:10px;font-size:11px;color:var(--soft)}
 .cp .days{margin-top:4px}
 .cp .days button.ok{background:var(--mint);color:#fff}
+.scode{font:20px Galmuri11,sans-serif;letter-spacing:2px;background:var(--well);border:2px solid var(--line);padding:8px;text-align:center;margin-bottom:8px}#sy-in{flex:1;min-height:40px;font:16px Galmuri11,sans-serif;border:2px solid var(--line);background:var(--well);color:var(--ink);padding:0 8px;text-transform:uppercase}#sync-off[hidden],#sync-on[hidden],#sync-sec[hidden]{display:none}
 .bk{font-size:11px;color:var(--soft);margin:0 0 8px}.row2{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}#bk-in{display:grid;gap:6px}#bk-in[hidden]{display:none}#bk-txt{width:100%;font:12px monospace;border:2px solid var(--line);background:var(--well);color:var(--ink);padding:6px}
 .ckl{display:flex;gap:8px;align-items:center;font-size:12px;min-height:40px;margin-bottom:6px}.ckl input{width:18px;height:18px}
 #by{display:block;text-align:center;font:11px Galmuri11,sans-serif;color:var(--soft);padding:10px;text-decoration:none;border-top:3px solid var(--line)}
@@ -182,6 +183,16 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--pink);outline-o
    <div class="f"><span>창 고정</span><div class="chars" id="s-pin"><button type="button" data-pin="normal">일반</button><button type="button" data-pin="top">항상 위</button><button type="button" data-pin="bottom">바탕화면</button></div></div>
    <label class="ckl"><input type="checkbox" id="s-auto"> 컴퓨터 켤 때 쌤데스크 자동으로 켜기</label>
    <p class="bk">창은 위쪽 남색 띠를 잡고 끌어서 옮기고, 모서리를 끌어서 크기를 바꿔요. 위치와 크기는 다음에 켤 때도 그대로예요.</p>
+  </div>
+  <div class="sec" id="sync-sec" hidden><h3>기기 동기화 ☁</h3>
+   <div id="sync-off"><p class="bk">폰·노트북·위젯판을 같은 내용으로 맞춰요. 이름이나 이메일 없이 코드 하나로 연결돼요. 켜면 시간표와 할 일이 서버에 저장돼요.</p>
+    <div class="row2"><button class="btn" type="button" id="sy-new">동기화 켜기</button></div>
+    <p class="bk">다른 기기에서 이미 켰다면, 그 기기의 코드를 넣어 주세요</p>
+    <div class="row2"><input id="sy-in" placeholder="ABCD-EFGH-JKLM" maxlength="14" autocapitalize="characters" autocomplete="off" aria-label="동기화 코드"><button class="btn lt" type="button" id="sy-join">연결</button></div></div>
+   <div id="sync-on" hidden><p class="bk">이 코드를 다른 기기의 설정에 넣으면 연결돼요. 코드를 아는 사람은 내용을 볼 수 있으니 다른 사람에게는 알려 주지 마세요.</p>
+    <div class="scode" id="sy-code"></div>
+    <div class="row2"><button class="btn lt" type="button" id="sy-copy">코드 복사</button><button class="btn lt" type="button" id="sy-off">이 기기 동기화 끄기</button></div></div>
+   <p class="bk" id="sy-msg"></p>
   </div>
   <div class="sec"><h3>백업 · 다른 기기로 옮기기</h3>
    <p class="bk">데이터는 이 위젯에만 저장돼요. 웹 버전에서 쓰던 걸 옮기려면 웹 버전 설정의 '백업 코드 복사' → 여기 '백업 코드 붙여넣기'를 쓰세요.</p>
@@ -220,11 +231,12 @@ const SAMPLE={name:'쌤',char:'f',sample:true,
 const norm=o=>{if(!o.hours)o.hours=JSON.parse(JSON.stringify(SAMPLE.hours));if(!o.cls){o.cls=[0,1,2,3,4,5,6].map(w=>(o.classes||[]).filter(c=>(c.d||[]).includes(w)).map(c=>({n:c.n,s:c.s,e:c.e})))}delete o.classes;if(!o.ddays)o.ddays=[];return o};
 const dc=w=>((S.cls&&S.cls[w])||[]).slice().sort((x,y)=>mins(x.s)-mins(y.s));
 let S=JSON.parse(JSON.stringify(SAMPLE)),TODOS=[],DONE={date:'',n:0,coffee:0,rep:0,hw:0};
-try{const c=JSON.parse(localStorage.getItem('ssaem-cache')||'null');if(c){S=norm(c.S||S);TODOS=c.T||[];DONE=c.D||DONE}}catch(e){}
-const cache=()=>{try{localStorage.setItem('ssaem-cache',JSON.stringify({S,T:TODOS,D:DONE}))}catch(e){}};
+let DEL=[],SAT=0;
+try{const c=JSON.parse(localStorage.getItem('ssaem-cache')||'null');if(c){S=norm(c.S||S);TODOS=c.T||[];DONE=c.D||DONE;DEL=c.del||[];SAT=c.sAt||0}}catch(e){}
+const cache=()=>{try{localStorage.setItem('ssaem-cache',JSON.stringify({S,T:TODOS,D:DONE,del:DEL,sAt:SAT}))}catch(e){}window.ssaemSyncPush&&window.ssaemSyncPush()};
 
 // 저장 (이 브라우저에만)
-const saveS=()=>cache();const saveT=()=>cache();const delT=()=>cache();
+const saveS=()=>cache();const saveT=()=>cache();const delT=id=>{DEL.push(id);DEL=DEL.slice(-300);cache()};
 
 // 스탯 계산
 const fresh=()=>{const today=ymd(new Date());if(DONE.date!==today)DONE={date:today,n:0,coffee:0,rep:0,hw:0}};
@@ -249,7 +261,7 @@ function status(now){
  if(h.on&&t<mins(h.e))return[`퇴근까지 ${left(mins(h.e)-t)}! ${nm} 조금만 버텨`,false];
  return[`퇴근 완료 🎉 ${nm} 오늘 ${hms(stats(now).talk).slice(0,-3)} 떠들었다`,false]}
 
-function renderTop(){const now=new Date();const ck=S.char||'f';if(ck!==curChar){$('#me').innerHTML=sprite(ck);curChar=ck}$('#nm').textContent=S.name||'쌤';document.title=(S.name&&S.name!=='쌤'?S.name+'의 ':'')+'쌤데스크';$('#date').textContent=`${now.getMonth()+1}월 ${now.getDate()}일 ${DN[now.getDay()]}요일`;const [t,hot]=status(now);$('#say').textContent=t;$('#me').classList.toggle('hot',hot)}
+function renderTop(){const now=new Date();const ck=S.char||'f';if(ck!==curChar){$('#me').innerHTML=sprite(ck);curChar=ck}$('#nm').textContent=S.name||'쌤';document.title=(S.name&&S.name!=='쌤'?S.name+'의 ':'')+'쌤데스크';$('#date').textContent=`${now.getMonth()+1}월 ${now.getDate()}일 ${DN[now.getDay()]}요일`+(window.ssaemSyncOn?' · ☁':'');const [t,hot]=status(now);$('#say').textContent=t;$('#me').classList.toggle('hot',hot)}
 function renderClasses(){
  const now=new Date(),w=now.getDay(),t=now.getHours()*60+now.getMinutes();
  const cl=dc(w);
@@ -307,13 +319,57 @@ $('#set').addEventListener('click',e=>{const d=e.target.dataset;
  if(d.ch===undefined&&e.target.closest('[data-ch]')){const k=e.target.closest('[data-ch]').dataset.ch;E.char=k;drawSet();return}if(d.cx){E.cls[sd].splice(+d.cx,1);drawSet()}if(d.dx){E.ddays.splice(+d.dx,1);drawSet()}});
 $('#add-d').onclick=()=>{E.ddays.push({n:'',date:''});drawSet()};
 $('#s-cancel').onclick=()=>$('#w').classList.remove('setting');
-$('#s-save').onclick=()=>{E.name=$('#s-name').value.trim()||'쌤';E.cls=E.cls.map(L=>L.filter(c=>c.n.trim()));E.ddays=E.ddays.filter(d=>d.n.trim()&&d.date);E.sample=false;S=E;$('#w').classList.remove('setting');renderAll();tickStats();saveS()};
+$('#s-save').onclick=()=>{E.name=$('#s-name').value.trim()||'쌤';E.cls=E.cls.map(L=>L.filter(c=>c.n.trim()));E.ddays=E.ddays.filter(d=>d.n.trim()&&d.date);E.sample=false;S=E;SAT=Date.now();$('#w').classList.remove('setting');renderAll();tickStats();saveS()};
 
 
 // 백업
 $('#bk-copy').onclick=async()=>{const code=btoa(unescape(encodeURIComponent(JSON.stringify({v:1,S,T:TODOS,D:DONE}))));try{await navigator.clipboard.writeText(code);$('#bk-msg').textContent='복사했어요! 메모장이나 카톡 나와의 채팅에 붙여 두세요.'}catch(e){$('#bk-in').hidden=false;$('#bk-txt').value=code;$('#bk-txt').select();$('#bk-msg').textContent='자동 복사가 안 돼서 아래 칸에 띄웠어요. 길게 눌러 복사하세요.'}};
 $('#bk-open').onclick=()=>{$('#bk-in').hidden=false;$('#bk-txt').value='';$('#bk-txt').focus()};
-$('#bk-load').onclick=()=>{try{const o=JSON.parse(decodeURIComponent(escape(atob($('#bk-txt').value.trim()))));if(!o||!o.S)throw 0;S=norm(o.S);TODOS=Array.isArray(o.T)?o.T:[];DONE=o.D||DONE;cache();E=norm(JSON.parse(JSON.stringify(S)));$('#s-name').value=S.name==='쌤'?'':S.name;drawSet();renderAll();tickStats();$('#bk-msg').textContent='불러왔어요! 저장을 누르면 끝이에요.'}catch(e){$('#bk-msg').textContent='코드가 올바르지 않아요. 빠짐없이 붙여 넣었는지 확인해 주세요.'}};
+$('#bk-load').onclick=()=>{try{const o=JSON.parse(decodeURIComponent(escape(atob($('#bk-txt').value.trim()))));if(!o||!o.S)throw 0;S=norm(o.S);TODOS=Array.isArray(o.T)?o.T:[];DONE=o.D||DONE;SAT=Date.now();cache();E=norm(JSON.parse(JSON.stringify(S)));$('#s-name').value=S.name==='쌤'?'':S.name;drawSet();renderAll();tickStats();$('#bk-msg').textContent='불러왔어요! 저장을 누르면 끝이에요.'}catch(e){$('#bk-msg').textContent='코드가 올바르지 않아요. 빠짐없이 붙여 넣었는지 확인해 주세요.'}};
+
+// ── 기기 동기화 (코드 하나로, 개인정보 없이) ──
+const SB_URL='',SB_KEY='';
+const SYNC={code:null,busy:false,t:0,last:0};
+try{SYNC.code=localStorage.getItem('ssaem-sync-code')}catch(e){}
+const AB='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const newCode=()=>{const a=new Uint32Array(12);crypto.getRandomValues(a);return [...a].map(x=>AB[x%AB.length]).join('')};
+const fmt=c=>c.replace(/(.{4})(?=.)/g,'$1-');
+const clean=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+const rpc=async(fn,body)=>{const r=await fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'Content-Type':'application/json',apikey:SB_KEY,Authorization:'Bearer '+SB_KEY},body:JSON.stringify(body)});if(!r.ok)throw new Error('sync '+r.status);return r.json()};
+const snapNow=()=>({v:1,S,T:TODOS,D:DONE,del:DEL,sAt:SAT});
+function merge(a,b){
+ const del=[...new Set([...(b.del||[]),...(a.del||[])])].slice(-300),ds=new Set(del);
+ const byId=new Map();[...(b.T||[]),...(a.T||[])].forEach(t=>{if(t&&t.id&&!ds.has(t.id))byId.set(t.id,t)});
+ const T=[...byId.values()].sort((x,y)=>(x.at||0)-(y.at||0));
+ const loc=(a.sAt||0)>=(b.sAt||0),S2=loc?a.S:b.S,sAt=Math.max(a.sAt||0,b.sAt||0);
+ let D=a.D||{};const bd=b.D||{};
+ if(bd.date&&bd.date>(D.date||''))D=bd;else if(bd.date&&bd.date===D.date){D={...D};['n','coffee','rep','hw'].forEach(k=>D[k]=Math.max(D[k]||0,bd[k]||0))}
+ return {v:1,S:S2,T,D,del,sAt}}
+function applyM(m){S=norm(JSON.parse(JSON.stringify(m.S)));TODOS=m.T;DONE=m.D;DEL=m.del;SAT=m.sAt;
+ try{localStorage.setItem('ssaem-cache',JSON.stringify({S,T:TODOS,D:DONE,del:DEL,sAt:SAT}))}catch(e){}
+ renderAll();tickStats()}
+function syncUI(msg){const on=!!SYNC.code;window.ssaemSyncOn=on;$('#sync-off').hidden=on;$('#sync-on').hidden=!on;if(on)$('#sy-code').textContent=fmt(SYNC.code);
+ const d=SYNC.last?new Date(SYNC.last):null;$('#sy-msg').textContent=msg||(on&&d?`마지막 동기화 ${pad(d.getHours())}:${pad(d.getMinutes())}`:'');renderTop()}
+async function syncNow(){if(!SYNC.code||!SB_URL||SYNC.busy)return;SYNC.busy=true;
+ try{const r=await rpc('ssaem_sync_get',{p_code:SYNC.code});const srv=r&&r[0]&&r[0].data;
+  const m=srv?merge(snapNow(),srv):snapNow();if(srv)applyM(m);
+  if(!srv||JSON.stringify(m)!==JSON.stringify(srv))await rpc('ssaem_sync_put',{p_code:SYNC.code,p_data:m});
+  SYNC.last=Date.now();syncUI('')}
+ catch(e){syncUI('지금은 동기화가 안 돼요. 인터넷 연결을 확인해 주세요. (이 기기에는 그대로 저장돼요)')}
+ finally{SYNC.busy=false}}
+window.ssaemSyncPush=()=>{if(!SYNC.code||!SB_URL)return;clearTimeout(SYNC.t);SYNC.t=setTimeout(syncNow,1500)};
+const setCode=c=>{SYNC.code=c;try{c?localStorage.setItem('ssaem-sync-code',c):localStorage.removeItem('ssaem-sync-code')}catch(e){}};
+$('#sy-new').onclick=async()=>{setCode(newCode());SYNC.last=0;syncUI('동기화를 켜는 중…');await syncNow();window.gcOnce&&gcOnce('sync-on')};
+$('#sy-join').onclick=async()=>{const c=clean($('#sy-in').value);if(c.length!==12){syncUI('코드 12자리를 확인해 주세요.');$('#sync-off').hidden=false;return}
+ try{const r=await rpc('ssaem_sync_get',{p_code:c});if(!r||!r[0]){$('#sy-msg').textContent='그 코드를 찾을 수 없어요. 다시 확인해 주세요.';return}
+  setCode(c);const m=merge(snapNow(),r[0].data);applyM(m);E=norm(JSON.parse(JSON.stringify(S)));$('#s-name').value=S.name==='쌤'?'':S.name;drawSet();await syncNow();syncUI('연결됐어요! 이제 이 기기도 같은 내용으로 맞춰져요 ☁');window.gcOnce&&gcOnce('sync-join')}
+ catch(e){$('#sy-msg').textContent='지금은 연결이 안 돼요. 인터넷 연결을 확인해 주세요.'}};
+$('#sy-copy').onclick=async()=>{try{await navigator.clipboard.writeText(fmt(SYNC.code));$('#sy-msg').textContent='복사했어요! 다른 기기의 설정에서 붙여 넣으세요.'}catch(e){$('#sy-msg').textContent='자동 복사가 안 돼요. 위 코드를 보고 직접 입력해 주세요.'}};
+$('#sy-off').onclick=()=>{setCode(null);SYNC.last=0;syncUI('이 기기의 동기화를 껐어요. 서버의 내용은 그대로 남아 있어서, 코드를 다시 넣으면 이어져요.')};
+if(SB_URL){$('#sync-sec').hidden=false;syncUI('');syncNow();
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')syncNow()});
+ addEventListener('focus',()=>syncNow());
+ setInterval(()=>{if(document.visibilityState==='visible')syncNow()},60000)}
 // ── 위젯 창 ──
 const T=window.__TAURI__,inv=(c,a)=>T?T.core.invoke(c,a):Promise.reject('no-tauri');
 const PIN={normal:['📌','창 고정: 일반','일반 창으로 둘게요'],top:['📌','창 고정: 항상 위','항상 위에 떠 있을게요!'],bottom:['📌','창 고정: 바탕화면','바탕화면에 붙어 있을게요!']};
