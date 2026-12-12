@@ -1,0 +1,35 @@
+name: 쌤데스크 위젯 빌드 (윈도우)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'widget/**'
+      - '.github/workflows/widget.yml'
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: 'widget/src-tauri -> target'
+
+      - name: Tauri CLI 설치
+        run: cargo install tauri-cli --version "^2" --locked
+
+      - name: 설치 파일 만들기
+        working-directory: widget/src-tauri
+        run: cargo tauri build --bundles nsis
+
+      - name: 설치 파일 올리기
+        uses: actions/upload-artifact@v4
+        with:
+          name: ssaemdesk-widget-windows
+          path: widget/src-tauri/target/release/bundle/nsis/*.exe
+          retention-days: 30
