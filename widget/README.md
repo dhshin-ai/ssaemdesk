@@ -9,4 +9,6 @@
 
 ## 설치 파일 만들기
 `widget/` 안의 파일을 고쳐서 main에 올리면 GitHub Actions가 윈도우 설치 파일(.exe)을 만든다.
-저장소 → Actions → "쌤데스크 위젯 빌드 (윈도우)" → 맨 위 실행 → 아래 Artifacts에서 내려받기.
+끝나면 공개 다운로드 주소가 자동으로 새 파일로 바뀐다:
+https://github.com/dhshin-ai/ssaemdesk/releases/latest/download/ssaemdesk-widget-setup.exe
+버전을 올릴 땐 src-tauri/tauri.conf.json 의 "version" 을 바꾼다.
