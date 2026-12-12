@@ -198,7 +198,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--pink);outline-o
    <p class="bk" id="sy-msg"></p>
   </div>
   <div class="sec"><h3>백업 · 다른 기기로 옮기기</h3>
-   <p class="bk">데이터는 이 위젯에만 저장돼요. 웹 버전에서 쓰던 걸 옮기려면 웹 버전 설정의 '백업 코드 복사' → 여기 '백업 코드 붙여넣기'를 쓰세요.</p>
+   <p class="bk">데이터는 이 위젯에만 저장돼요. 위의 동기화를 켜면 서버에도 저장돼요. 웹 버전에서 쓰던 걸 옮기려면 웹 버전 설정의 '백업 코드 복사' → 여기 '백업 코드 붙여넣기'를 쓰세요.</p>
    <div class="row2"><button class="btn lt" type="button" id="bk-copy">백업 코드 복사</button><button class="btn lt" type="button" id="bk-open">백업 코드 붙여넣기</button></div>
    <div id="bk-in" hidden><textarea id="bk-txt" rows="3" placeholder="복사해 둔 백업 코드를 붙여 넣으세요"></textarea><button class="btn" type="button" id="bk-load">불러오기</button></div>
    <p class="bk" id="bk-msg"></p>
@@ -353,14 +353,14 @@ $('#bk-open').onclick=()=>{$('#bk-in').hidden=false;$('#bk-txt').value='';$('#bk
 $('#bk-load').onclick=()=>{try{const o=JSON.parse(decodeURIComponent(escape(atob($('#bk-txt').value.trim()))));if(!o||!o.S)throw 0;S=norm(o.S);TODOS=Array.isArray(o.T)?o.T:[];DONE=o.D||DONE;SAT=Date.now();cache();E=norm(JSON.parse(JSON.stringify(S)));$('#s-name').value=S.name==='쌤'?'':S.name;drawSet();renderAll();tickStats();$('#bk-msg').textContent='불러왔어요! 저장을 누르면 끝이에요.'}catch(e){$('#bk-msg').textContent='코드가 올바르지 않아요. 빠짐없이 붙여 넣었는지 확인해 주세요.'}};
 
 // ── 기기 동기화 (코드 하나로, 개인정보 없이) ──
-const SB_URL='',SB_KEY='';
+const SB_URL='https://uvkjwgdfvcsjnskxmzwe.supabase.co',SB_KEY='sb_publishable_WTFarz2eWt6UlaKYcQ6Zfg_Hqg89iUf';
 const SYNC={code:null,busy:false,t:0,last:0};
 try{SYNC.code=localStorage.getItem('ssaem-sync-code')}catch(e){}
 const AB='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const newCode=()=>{const a=new Uint32Array(12);crypto.getRandomValues(a);return [...a].map(x=>AB[x%AB.length]).join('')};
 const fmt=c=>c.replace(/(.{4})(?=.)/g,'$1-');
 const clean=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
-const rpc=async(fn,body)=>{const r=await fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'Content-Type':'application/json',apikey:SB_KEY,Authorization:'Bearer '+SB_KEY},body:JSON.stringify(body)});if(!r.ok)throw new Error('sync '+r.status);return r.json()};
+const rpc=async(fn,body)=>{const r=await fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'Content-Type':'application/json',apikey:SB_KEY},body:JSON.stringify(body)});if(!r.ok)throw new Error('sync '+r.status);return r.json()};
 const snapNow=()=>({v:1,S,T:TODOS,D:DONE,del:DEL,sAt:SAT});
 function merge(a,b){
  const del=[...new Set([...(b.del||[]),...(a.del||[])])].slice(-300),ds=new Set(del);
