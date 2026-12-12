@@ -182,7 +182,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--pink);outline-o
   <div class="sec"><h3>요일별 시간표</h3><div class="dtabs" id="s-tabs"></div><div id="s-day"></div><datalist id="cnames"></datalist></div>
   <div class="sec"><h3>D-day</h3><div id="s-dd"></div><button class="btn lt" id="add-d" type="button">+ D-day 추가</button></div>
   <div class="sec" id="sync-sec" hidden><h3>기기 동기화 ☁</h3>
-   <div id="sync-off"><p class="bk">폰·노트북·위젯판을 같은 내용으로 맞춰요. 이름이나 이메일 없이 코드 하나로 연결돼요. 켜면 시간표와 할 일이 서버에 저장돼요.</p>
+   <div id="sync-off"><p class="bk">폰·노트북·위젯판을 같은 내용으로 맞춰요. 이름이나 이메일 없이 코드 하나로 연결돼요. 켜면 시간표와 할 일이 서버에 저장되고, 안 켜면 이 기기에만 저장돼요.</p>
     <div class="row2"><button class="btn" type="button" id="sy-new">동기화 켜기</button></div>
     <p class="bk">다른 기기에서 이미 켰다면, 그 기기의 코드를 넣어 주세요</p>
     <div class="row2"><input id="sy-in" placeholder="ABCD-EFGH-JKLM" maxlength="14" autocapitalize="characters" autocomplete="off" aria-label="동기화 코드"><button class="btn lt" type="button" id="sy-join">연결</button></div></div>
@@ -190,12 +190,6 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--pink);outline-o
     <div class="scode" id="sy-code"></div>
     <div class="row2"><button class="btn lt" type="button" id="sy-copy">코드 복사</button><button class="btn lt" type="button" id="sy-off">이 기기 동기화 끄기</button></div></div>
    <p class="bk" id="sy-msg"></p>
-  </div>
-  <div class="sec"><h3>백업 · 다른 기기로 옮기기</h3>
-   <p class="bk">데이터는 지금 쓰는 브라우저에만 저장돼요. 위의 동기화를 켜면 서버에도 저장돼요. 다른 기기로 옮기거나 백업하려면 아래 코드를 복사해 두세요.</p>
-   <div class="row2"><button class="btn lt" type="button" id="bk-copy">백업 코드 복사</button><button class="btn lt" type="button" id="bk-open">백업 코드 붙여넣기</button></div>
-   <div id="bk-in" hidden><textarea id="bk-txt" rows="3" placeholder="복사해 둔 백업 코드를 붙여 넣으세요"></textarea><button class="btn" type="button" id="bk-load">불러오기</button></div>
-   <p class="bk" id="bk-msg"></p>
   </div>
   <div class="foot"><button class="btn lt" id="s-cancel" type="button">취소</button><button class="btn" id="s-save" type="button">저장</button></div>
  </div>
@@ -342,10 +336,6 @@ $('#s-cancel').onclick=()=>$('#w').classList.remove('setting');
 $('#s-save').onclick=()=>{E.name=$('#s-name').value.trim()||'쌤';E.cls=E.cls.map(L=>L.filter(c=>c.n.trim()));E.ddays=E.ddays.filter(d=>d.n.trim()&&d.date);E.sample=false;S=E;SAT=Date.now();$('#w').classList.remove('setting');renderAll();tickStats();saveS()};
 
 
-// 백업
-$('#bk-copy').onclick=async()=>{const code=btoa(unescape(encodeURIComponent(JSON.stringify({v:1,S,T:TODOS,D:DONE}))));try{await navigator.clipboard.writeText(code);$('#bk-msg').textContent='복사했어요! 메모장이나 카톡 나와의 채팅에 붙여 두세요.'}catch(e){$('#bk-in').hidden=false;$('#bk-txt').value=code;$('#bk-txt').select();$('#bk-msg').textContent='자동 복사가 안 돼서 아래 칸에 띄웠어요. 길게 눌러 복사하세요.'}};
-$('#bk-open').onclick=()=>{$('#bk-in').hidden=false;$('#bk-txt').value='';$('#bk-txt').focus()};
-$('#bk-load').onclick=()=>{try{const o=JSON.parse(decodeURIComponent(escape(atob($('#bk-txt').value.trim()))));if(!o||!o.S)throw 0;S=norm(o.S);TODOS=Array.isArray(o.T)?o.T:[];DONE=o.D||DONE;SAT=Date.now();cache();E=norm(JSON.parse(JSON.stringify(S)));$('#s-name').value=S.name==='쌤'?'':S.name;drawSet();renderAll();tickStats();$('#bk-msg').textContent='불러왔어요! 저장을 누르면 끝이에요.'}catch(e){$('#bk-msg').textContent='코드가 올바르지 않아요. 빠짐없이 붙여 넣었는지 확인해 주세요.'}};
 
 // ── 기기 동기화 (코드 하나로, 개인정보 없이) ──
 const SB_URL='https://uvkjwgdfvcsjnskxmzwe.supabase.co',SB_KEY='sb_publishable_WTFarz2eWt6UlaKYcQ6Zfg_Hqg89iUf';
