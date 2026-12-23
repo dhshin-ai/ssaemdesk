@@ -70,6 +70,31 @@ body.float{background:transparent;padding:6px}
   <div id="mew"><svg id="me" viewBox="0 0 10 12" shape-rendering="crispEdges"></svg><span id="nm">쌤</span></div>
   <div id="say">출근 준비 중…</div>
  </div>
+<style>
+/* 수상한 알 (예고) */
+#egg-sec{border-top:3px solid var(--line);text-align:center;font-size:12px}
+#egg-sec[hidden]{display:none}
+#w.setting #egg-sec{display:none}
+#egg-room{position:relative;height:138px;background:linear-gradient(transparent 0 106px,#e0a878 106px 110px,#ffe9c4 110px),radial-gradient(#fcd0dc 3px,transparent 4px) 0 0/26px 26px,#f9b9cb}
+#egg-room.night{background:linear-gradient(transparent 0 106px,#3d2c4c 106px 110px,#5a4468 110px),radial-gradient(#5b679e 1.5px,transparent 2.5px) 0 0/34px 34px,#29305c}
+#egg{position:absolute;left:50%;bottom:10px;width:84px;height:84px;margin-left:-42px;padding:0;border:0;background:none;cursor:pointer;transform-origin:50% 95%;animation:eggi 4s steps(1) infinite;-webkit-tap-highlight-color:transparent}
+#egg canvas{display:block;width:84px;height:84px;image-rendering:pixelated}
+#egg.go{animation:eggw .5s steps(6) 2}
+@keyframes eggi{0%,84%,100%{transform:none}87%,93%{transform:rotate(-5deg)}90%,96%{transform:rotate(5deg)}}
+@keyframes eggw{20%,60%{transform:rotate(-10deg)}40%,80%{transform:rotate(10deg)}}
+#egg-say{position:absolute;left:50%;top:9px;transform:translateX(-50%);background:#fff;color:#3a2433;border:2px solid #3a2433;padding:2px 8px;white-space:nowrap}
+#egg-room .px{left:50%;top:60px}
+#egg-b{padding:10px 14px 12px}
+#egg-b p{margin:0 0 8px}#egg-b p b{font-weight:normal;color:var(--pink)}
+#egg-want{min-height:44px;background:var(--gold);color:#2a2430}
+#egg-want:disabled{background:var(--well);color:var(--ink);cursor:default}
+#egg-b #egg-m{margin:6px 0 0}#egg-m:empty{display:none}
+.eggck{display:flex;gap:8px;align-items:center;font-size:12px;min-height:36px}.eggck input{width:20px;height:20px}
+</style>
+ <div id="egg-sec" hidden>
+  <div id="egg-room"><div id="egg-say" role="status">똑똑… 거기 누구 있어요?</div><button id="egg" type="button" aria-label="수상한 알 두드리기"><canvas width="28" height="28"></canvas></button></div>
+  <div id="egg-b"><p>수상한 알이 떨어졌어요!<br><b>곧 깨어나요</b></p><button class="btn" type="button" id="egg-want">나도 키울래요 🥚</button><p id="egg-m" role="status"></p></div>
+ </div>
  <div class="sec">
   <h3>오늘의 쌤 스탯</h3>
   <div class="hp"><span>목 HP</span><div class="bar hpb"><i id="hpbar" style="width:100%"></i></div><b id="hpv">100</b></div>
@@ -184,6 +209,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--pink);outline-o
   </div>
   <div class="sec"><h3>요일별 시간표</h3><div class="dtabs" id="s-tabs"></div><div id="s-day"></div><datalist id="cnames"></datalist></div>
   <div class="sec"><h3>D-day</h3><div id="s-dd"></div><button class="btn lt" id="add-d" type="button">+ D-day 추가</button></div>
+  <div class="sec"><h3>수상한 알 🥚</h3><label class="eggck"><input type="checkbox" id="egg-show" checked> 알이랑 같이 있기</label></div>
   <div class="sec" id="sync-sec" hidden><h3>기기 동기화 ☁</h3>
    <div id="sync-off"><p class="bk">폰·노트북·위젯판을 같은 내용으로 맞춰요. 이름이나 이메일 없이 코드 하나로 연결돼요. 켜면 시간표와 할 일이 서버에 저장되고, 안 켜면 이 기기에만 저장돼요.</p>
     <div class="row2"><button class="btn" type="button" id="sy-new">동기화 켜기</button></div>
@@ -349,6 +375,28 @@ const newCode=()=>{const a=new Uint32Array(12);crypto.getRandomValues(a);return 
 const fmt=c=>c.replace(/(.{4})(?=.)/g,'$1-');
 const clean=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
 const rpc=async(fn,body)=>{const r=await fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'Content-Type':'application/json',apikey:SB_KEY},body:JSON.stringify(body)});if(!r.ok)throw new Error('sync '+r.status);return r.json()};
+// ── 수상한 알: "나도 키울래요" 를 누른 기기 수만 센다 (이름·연락처 없음, 기기당 1번) ──
+{
+const KEY='ssaem-pet-v1';let D={};
+try{D=JSON.parse(localStorage.getItem(KEY)||'null')||{}}catch(e){}
+const G=D.G=D.G||{};const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}};
+const g=$('#egg canvas').getContext('2d');
+["..........####..........","........##yyyy##........",".......#yyyyyyww#.......","......#wwyyyywwww#......",".....#wwwwwwwwwwww#.....",".....#wwwwwwwwppww#.....","....#wwwwwwwwppppww#....","....#wwwwwwwwppppww#....","...#wwwwwwwwwppppwww#...","...#wwwwwwwwwwppwwww#...","...#wwwwwwwwwwwwwwww#...","..#wwwwwwwwwwwwwwwwww#..","..#wwyyyywwwwwwwwwwww#..","..#wyyyyyywwwwwwwwwww#..","..#wyyyyyywwwwwwwwwww#..","..#wyyyyyywwwwwwwwwww#..","..#wwyyyywwwwwbbbwwww#..","...#wwwwwwwwwbbbbbww#...","...#wwwwwwwwwbbbbbww#...","....#wwwwwwwwwbbbww#....",".....##wwwwwwwwww##.....",".......##########......."].forEach((row,y)=>[...row].forEach((c,x)=>{if(c!=='.'){g.fillStyle={'#':'#3a2433',w:'#fffaf0',y:'#ffe07a',p:'#ff8fa8',b:'#7ec8ff'}[c];g.fillRect(x+2,y+6,1,1)}}));
+const say=t=>$('#egg-say').textContent=t;
+const shake=()=>{const e=$('#egg');e.classList.remove('go');void e.offsetWidth;e.classList.add('go')};
+$('#egg').addEventListener('animationend',()=>$('#egg').classList.remove('go'));
+const L=['곧 나갈게요!','아직 못 나가요…','뺙… (안에 누가 있다)','거기 누구 있어요?','조금만 더 잘게요','간식 있어요…?'];let i=0;
+$('#egg').onclick=()=>{shake();say(L[i++%L.length])};
+const ui=()=>{const h=new Date().getHours();$('#egg-sec').hidden=!!G.hide;$('#egg-show').checked=!G.hide;$('#egg-room').classList.toggle('night',h>=22||h<7);const b=$('#egg-want');b.disabled=!!G.want;b.textContent=G.want?'신청 완료! 조금만 기다려요':'나도 키울래요 🥚'};
+$('#egg-show').onchange=e=>{G.hide=!e.target.checked;keep();ui()};
+$('#egg-want').onclick=async()=>{const b=$('#egg-want');b.disabled=true;b.textContent='알에게 전하는 중…';$('#egg-m').textContent='';
+ if(!G.dev)G.dev=newCode();
+ try{if(await rpc('ssaem_egg_want',{p_device:G.dev})!==true)throw 0;G.want=true;shake();say('뺙! 기다려 주세요!');
+  for(let k=0;k<12;k++){const p=document.createElement('i'),a=k/12*Math.PI*2;p.className='px';p.style.setProperty('--dx',Math.cos(a)*70+'px');p.style.setProperty('--dy',Math.sin(a)*42+'px');p.style.background=['#ffd84a','#ef6fa0','#fff'][k%3];$('#egg-room').append(p);setTimeout(()=>p.remove(),650)}}
+ catch(e){$('#egg-m').textContent='지금은 연결이 안 돼요. 잠시 뒤에 다시 눌러 주세요.'}
+ keep();ui()};
+ui();setInterval(ui,60000);
+}
 const snapNow=()=>({v:1,S,T:TODOS,D:DONE,del:DEL,sAt:SAT});
 function merge(a,b){
  const del=[...new Set([...(b.del||[]),...(a.del||[])])].slice(-300),ds=new Set(del);
